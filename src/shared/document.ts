@@ -7,7 +7,8 @@ export function readExpedition(): Expedition | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Expedition;
     if (parsed.version !== 1 || !Array.isArray(parsed.cells)) return null;
-    return parsed;
+    // 旧档在加入木桩功能前没有 stake 字段，按未打桩补齐，保持类型完整。
+    return { ...parsed, stake: parsed.stake ?? null };
   } catch {
     return null;
   }

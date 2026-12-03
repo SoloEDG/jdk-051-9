@@ -10,6 +10,7 @@ import {
 } from '../features/coast';
 import { nextTick, tideHeight } from '../features/tide';
 import { cutSilt, fillChannel, probeAt } from '../features/survey';
+import { driveStake, recoverShoulder } from '../features/stake';
 import { dropItem, equipTool, stashAtCamp, startingTools, takeItem, washAway } from '../features/gear';
 import { nextUnlock, persist, recordFind, restore, startingRelics, wallFixes, wipe } from '../features/archive';
 import { clone } from '../shared/geometry';
@@ -32,6 +33,7 @@ function fresh(): Expedition {
     packLimit: 4,
     weightLimit: 6,
     finds: [],
+    stake: null,
     log: ['盐门修道院，退潮窗口刚打开。唱诗班在西厢。'],
   };
 }
@@ -103,6 +105,29 @@ export function useExpedition() {
     if (command.type === 'fill') {
       const result = fillChannel(doc, height);
       commit(result.error ? pushLog(doc, result.error) : pushLog(result.doc, '槽已回填成滩。'));
+      return;
+    }
+    if (command.type === 'stake') {
+      const result = driveStake(doc, height);
+      if (result.error || !result.stake) {
+        commit(pushLog(doc, result.error || '这一拍打不下木桩。'));
+        return;
+      }
+      const stake = result.stake;
+      commit(
+        result.doc,
+        `木桩打在 ${stake.at.x},${stake.at.y}，档案锁定坝肩 ${stake.shoulder.x},${stake.shoulder.y}、潮高 ${stake.tideHeight} 格与两座沙丘。`,
+      );
+      return;
+    }
+    if (command.type === 'recover') {
+      const result = recoverShoulder(doc, height);
+      if (result.error || !result.point || !result.status) {
+        commit(pushLog(doc, result.error || '木桩没能找回坝肩。'));
+        return;
+      }
+      const marked = markTarget(result.doc, result.point.x, result.point.y);
+      commit(marked, `凭木桩找回坝肩 ${result.point.x},${result.point.y}：${result.status.message}`);
       return;
     }
     if (command.type === 'equip') {

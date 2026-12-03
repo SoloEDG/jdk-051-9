@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { CoastMap } from '../features/coast';
 import { TideGauge, TidePanel } from '../features/tide';
 import { SurveyPanel } from '../features/survey';
+import { StakePanel } from '../features/stake';
 import { GearPanel } from '../features/gear';
 import { ArchivePanel } from '../features/archive';
 import { useExpedition } from './useExpedition';
@@ -56,6 +57,12 @@ export function App() {
             onProbe={() => apply({ type: 'probe' })}
             onCut={() => apply({ type: 'cut' })}
             onFill={() => apply({ type: 'fill' })}
+          />
+          <StakePanel
+            doc={doc}
+            height={height}
+            onDrive={() => apply({ type: 'stake' })}
+            onRecover={() => apply({ type: 'recover' })}
           />
           <GearPanel
             doc={doc}

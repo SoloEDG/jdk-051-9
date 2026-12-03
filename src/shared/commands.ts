@@ -4,6 +4,8 @@ export type Command =
   | { type: 'probe' }
   | { type: 'cut' }
   | { type: 'fill' }
+  | { type: 'stake' }
+  | { type: 'recover' }
   | { type: 'equip'; id: string }
   | { type: 'take'; id: string }
   | { type: 'stash' }
@@ -22,6 +24,10 @@ export function describe(command: Command): string {
       return '切开淤塞';
     case 'fill':
       return '回填水道';
+    case 'stake':
+      return '打下定位木桩';
+    case 'recover':
+      return '凭木桩找回坝肩';
     case 'equip':
       return `装备 ${command.id}`;
     case 'take':

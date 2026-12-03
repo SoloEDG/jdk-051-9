@@ -43,6 +43,25 @@ function relicMark(ctx: CanvasRenderingContext2D, at: Point, spark: number): voi
   ctx.fill();
 }
 
+/** 木桩：一根露出水面的标杆，涨潮没沙丘时仍要看得见。 */
+function stakeMark(ctx: CanvasRenderingContext2D, at: Point): void {
+  const cx = at.x * TILE + TILE / 2;
+  const top = at.y * TILE + 6;
+  const bottom = at.y * TILE + TILE - 6;
+  ctx.strokeStyle = '#d44b3a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx, bottom);
+  ctx.lineTo(cx, top);
+  ctx.stroke();
+  ctx.fillStyle = '#d44b3a';
+  ctx.fillRect(cx - 6, top, 12, 4);
+  ctx.fillStyle = '#f3e6cf';
+  ctx.beginPath();
+  ctx.arc(cx, top, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 export function paintCoast(
   ctx: CanvasRenderingContext2D,
   doc: Expedition,
@@ -101,4 +120,5 @@ export function paintCoast(
   ctx.lineTo(px, py - 14);
   ctx.closePath();
   ctx.fill();
+  if (doc.stake) stakeMark(ctx, doc.stake.at);
 }
